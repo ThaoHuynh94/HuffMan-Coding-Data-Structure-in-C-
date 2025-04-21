@@ -24,6 +24,9 @@ public:
      */
     bool open(std::string file_name, std::string mode);
 
+
+    //The close() function in the code you shared is indeed handling any leftover bits from the buffer
+    // that haven't been written to the file
     /**
      * Flushes buffer and closes the file
      * @return
@@ -60,11 +63,10 @@ public:
 
 private:
     std::string buffer;
-    std::fstream file;
+
+    std::fstream file; // allows reading from and writing to files.
+
     std::string mode;
-
-
-
 };
 
 

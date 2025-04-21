@@ -1,48 +1,55 @@
 #include <iostream>
+#include <limits>
 #include "Huffman.h"
 
-using namespace std;
-
 int main() {
-    Huffman *compressor = new Huffman();
+    // Step 1: Initialize Huffman compressor
+    Huffman* compressor = new Huffman();
     int choice = 0;
-    string in_file, out_file;
+    std::string in_file, out_file;
 
-    cout << "Would you like to:" << endl
-         << "1) Compress a file" << endl
-         << "2) Decompress a file" << endl;
+    // Step 2: Display menu and get user choice
+    std::cout << "Would you like to:" << std::endl
+              << "1) Compress a file" << std::endl
+              << "2) Decompress a file" << std::endl;
 
-    cin >> choice;
-    if (1 == choice) {
-        cout << "Enter the path of the file to be compressed: ";
-        cin >> in_file;
-        cout << "Enter the path where you'd like the decompress file to be saved: ";
-        cin >> out_file;
+    // Step 3: Prompt for choice until valid input (1 or 2) is received
+    do {
+        std::cout << "Enter your choice (1 or 2): ";
+        if (std::cin >> choice) {
+            // Check if choice is valid (1 or 2)
+            if (choice == 1 || choice == 2) {
+                break; // Valid choice, exit loop
+            } else {
+                std::cout << "Invalid choice. Please enter 1 or 2." << std::endl;
+            }
+        } else {
+            // Handle non-numeric input
+            std::cout << "Invalid input. Please enter a number (1 or 2)." << std::endl;
+            std::cin.clear(); // Clear error state
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n'); // Ignore invalid input
+        }
+    } while (true);
+
+    // Step 4: Process based on user choice
+    if (choice == 1) {
+        // Compression
+        std::cout << "Enter the path of the file to be compressed: ";
+        std::cin >> in_file;
+        std::cout << "Enter the path where you'd like the compressed file to be saved: ";
+        std::cin >> out_file;
         compressor->compress(in_file, out_file);
-
-    } else if (2 == choice) {
-        cout << "Enter the path of the file to be decompressed: ";
-        cin >> in_file;
-        cout << "Enter the path where you'd like the uncompressed file to be saved: ";
-        cin >> out_file;
-        compressor->decompress(in_file, out_file);
-
     } else {
-        cout << "That is not a valid choice." << endl;
+        // Decompression (choice == 2)
+        std::cout << "Enter the path of the file to be decompressed: ";
+        std::cin >> in_file;
+        std::cout << "Enter the path where you'd like the uncompressed file to be saved: ";
+        std::cin >> out_file;
+        compressor->decompress(in_file, out_file);
     }
 
-
-
-
-
-//    string starting_string = "go go gophers for the win!";
-//    h->setText(starting_string);
-//    string encoded_string = h->encode();
-//    cout << encoded_string << endl;
-//
-//    h->setEncodedText(encoded_string) ;
-//    string decoded_string = h->decode();
-//    cout << decoded_string << endl;
+    // Step 5: Clean up dynamically allocated memory
+    delete compressor;
 
     return 0;
 }
