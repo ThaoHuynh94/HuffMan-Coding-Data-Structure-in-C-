@@ -50,7 +50,7 @@ I've also included a Node.h file that can be used for the huffman tree or as an 
 
 ## Enter you description below:
 
-#Compression Process
+##Compression Process
 1.	Read input file (readFile) in binary mode.
 2.	Build a frequency table (buildCharacterFrequencyTable) using a range-based for loop.
 3.	Construct a Huffman tree (createHuffmanTree) using a std::priority_queue with a custom compareWeights comparator to merge lowest-frequency nodes (Min Heap).
@@ -59,7 +59,7 @@ I've also included a Node.h file that can be used for the huffman tree or as an 
 6.	Write the header and encoded bitstring (insertEncodedData) to a Storage object.
 7.	Free the tree memory (deleteTree) using post-order traversal.
 
-#Decompression Process
+##Decompression Process
 1.	Open the compressed file (openStorageForReading) using Storage.
 2.	Read the header (readHeader) containing bitstring length and code mappings.
 3.	Parse the bitstring length (parseBitstringLength) using std::stoul with try-catch.
