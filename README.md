@@ -49,3 +49,24 @@ I've also included a Node.h file that can be used for the huffman tree or as an 
 
 
 ## Enter you description below:
+
+#Compression Process
+1.	Read input file (readFile) in binary mode.
+2.	Build a frequency table (buildCharacterFrequencyTable) using a range-based for loop.
+3.	Construct a Huffman tree (createHuffmanTree) using a std::priority_queue with a custom compareWeights comparator to merge lowest-frequency nodes (Min Heap).
+4.	Generate Huffman codes (generateBitString, accessLeafNode) by recursive pre-order traversal (0 for left, 1 for right).
+5.	Create a header (generateHeader) with the total bitstring length and ascii(char):bitstring mappings (e.g., 49\n103:0|111:10|...\n).
+6.	Write the header and encoded bitstring (insertEncodedData) to a Storage object.
+7.	Free the tree memory (deleteTree) using post-order traversal.
+
+#Decompression Process
+1.	Open the compressed file (openStorageForReading) using Storage.
+2.	Read the header (readHeader) containing bitstring length and code mappings.
+3.	Parse the bitstring length (parseBitstringLength) using std::stoul with try-catch.
+4.	Parse code mappings (parseHeader) by splitting segments (ascii:code), validating ASCII values (0–255) with std::stoi and try-catch, and checking bitstrings with std::all_of.
+5.	Rebuild the Huffman tree (rebuildTree) by creating nodes for each code path.
+6.	Extract the encoded bitstring (extractBitstring) from Storage.
+7.	Decode the bitstring (decodeText) by traversing the tree and collecting characters at leaf nodes.
+8.	Write the decoded text (writeFile) to the output file.
+9.	Free the tree memory (deleteTree) and close Storage.
+
