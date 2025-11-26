@@ -14,9 +14,11 @@ std::unordered_map<char, int> Huffman::buildCharacterFrequencyTable(const std::s
 
     std::unordered_map<char, int> frequencyTable;
 
+
     for (char letter : inputString) {
         frequencyTable[letter]++;
     }
+
 
     return frequencyTable;
 }
@@ -27,20 +29,30 @@ Node* Huffman::createHuffmanTree(std::unordered_map<char, int> frequencyTable) {
 
     for(std::unordered_map<char,int>::const_iterator it = frequencyTable.begin(); it != frequencyTable.end(); it++)
     {
+        //Node(char letter, int weight) : leaf node
+
         Node *node = new Node(it->first, it->second);
+
         myPriorityQueue.push(node);
+
     }
 
+    // a(1) b(1) c(2) d(3)..
 
     while (myPriorityQueue.size() > 1) {
+
         Node *leftChild = myPriorityQueue.top();
+
         myPriorityQueue.pop();
 
         Node *rightChild = myPriorityQueue.top();
         myPriorityQueue.pop();
 
         //create the internal node from the two smallest nodes and push to Priority Queue
+        //Node(char letter, int weight, Node *zero, Node *one)
+
         Node *internalNode = new Node('\0', leftChild->weight + rightChild->weight, leftChild, rightChild);
+
         myPriorityQueue.push(internalNode);
     }
 
@@ -55,13 +67,16 @@ std::unordered_map<char, std::string> Huffman::generateBitString(Node* rootNode)
 
 
     std::unordered_map<char, std::string> huffmanMap;
+
     accessLeafNode(rootNode, "", huffmanMap);
 
-    //Inside the map: A-B0000
+    //Inside the map: A-101011
+
     return huffmanMap;
 }
 
 void Huffman::accessLeafNode(Node*& currentNode, const std::string& bitstring, std::unordered_map<char, std::string>& huffmanMap) {
+
 
     //base case: just for safety purpose
 
@@ -73,7 +88,9 @@ void Huffman::accessLeafNode(Node*& currentNode, const std::string& bitstring, s
     // pre-order: current-> left-> right
 
     //current
+
     if (currentNode->letter != '\0') {
+        //A-10101
         huffmanMap[currentNode->letter] = bitstring;
         return;
     }
@@ -87,12 +104,18 @@ void Huffman::accessLeafNode(Node*& currentNode, const std::string& bitstring, s
 
 std::string Huffman::readFile(const std::string& inputPath) {
 
+    //Opens the file at inputPath for reading, in binary mode
+    //Binary mode prevents any newline translation, it reads raw bytes exactly
+
     std::ifstream inFile(inputPath, std::ios::binary);
 
     if (!inFile) {
         std::cerr << "Error opening input file: " << inputPath << std::endl;
         return " ";
     }
+
+    //std::string(begin_iterator, end_iterator): reads all the characters between the two iterators
+    // and puts them into inputString.
 
     std::string inputString((std::istreambuf_iterator<char>(inFile)), std::istreambuf_iterator<char>());
 
@@ -103,19 +126,32 @@ std::string Huffman::readFile(const std::string& inputPath) {
     }
 
     inFile.close();
+
     return inputString;
 }
 
 std::string Huffman::generateHeader(const std::string& inputString, const std::unordered_map<char, std::string>& characterAndBitStringMap) {
+
     std::string myHeader;
 
-    size_t bitstring_length = 0;
+    size_t bitstring_length = 0; // 0 to 4 billion
 
     for (char character : inputString) {
+
+        //a-110101
+
         bitstring_length += characterAndBitStringMap.at(character).length();
     }
 
     myHeader += std::to_string(bitstring_length) + "\n";
+    //49\n - gogogopher
+
+    //encoded tree structure
+    //a-1010101
+
+    //65:1010101|66:111010|109:111010|
+
+
 
     for (std::unordered_map<char, std::string>::const_iterator it = characterAndBitStringMap.begin();
          it != characterAndBitStringMap.end(); ++it)
@@ -131,7 +167,13 @@ std::string Huffman::generateHeader(const std::string& inputString, const std::u
         myHeader.pop_back();
     }
 
+
     myHeader += "\n";
+
+    //gogophers
+
+    //49\n
+    //32:111|103:10|114:0111|104:1101|115:0101|33:0100|112:1100|101:0110|111:00
 
     return myHeader;
 }
@@ -139,16 +181,21 @@ std::string Huffman::generateHeader(const std::string& inputString, const std::u
 
 void Huffman::insertEncodedData(const std::string& inputString, const std::unordered_map<char, std::string>& characterAndBitStringMap, Storage& storage) {
 
+    //"This is Thao"
+    //T-110110
+
     for (char character : inputString) {
+
         storage.insert(characterAndBitStringMap.at(character));
     }
+
 }
 
 void Huffman::compress(const std::string& inputPath, const std::string& outputPath) {
 
     // Step 1: Read the input file
     std::string inputString = readFile(inputPath);
-    if (inputString.empty()) return;
+    if (inputString.empty()) return; 
 
     // Step 2: Build the character frequency table, Create the Huffman tree
     Node* rootNode = createHuffmanTree(buildCharacterFrequencyTable(inputString));
@@ -160,13 +207,16 @@ void Huffman::compress(const std::string& inputPath, const std::string& outputPa
     // Step 4: Generate the header (bitstring length and code mappings)
     std::string myHeader = generateHeader(inputString, characterAndBitStringMap);
 
+
     // Step 5: Open storage for writing
     Storage storage;
+
     if (!storage.open(outputPath, "write")) {
         std::cerr << "Output File Path cannot be opened!" << std::endl;
         deleteTree(rootNode);
         return;
     }
+
 
     // Step 6: Save the header to storage
     storage.setHeader(myHeader);
@@ -198,6 +248,7 @@ bool Huffman::openStorageForReading(Storage& storage, const std::string& inputFi
 std::string Huffman::extractBitstring(Storage& storage) {
 
     std::string encodedText;
+
     std::string byte;
 
     while (storage.extract(byte)) {
@@ -211,6 +262,8 @@ bool Huffman::parseBitstringLength(std::stringstream& headerStream, size_t& bits
 
     std::string bitStringLength;
 
+    //49\n
+
     if (!std::getline(headerStream, bitStringLength)) {
         std::cerr << "Error: Failed to read bitstring length!" << std::endl;
         return false;
@@ -219,9 +272,14 @@ bool Huffman::parseBitstringLength(std::stringstream& headerStream, size_t& bits
     std::cout << "Bitstring length: " << bitStringLength << std::endl;
 
     try {
+        //std::stoul function in C++ converts a string to an unsigned long integer
+
         bitstring_length = std::stoul(bitStringLength);
+
         std::cout << "Bitstring length in number form: " << bitstring_length << std::endl;
+
         return true;
+
     } catch (const std::exception& e) {
         std::cerr << "Error: Invalid bitstring length: " << bitStringLength << std::endl;
         return false;
@@ -234,10 +292,15 @@ std::unordered_map<std::string, char> Huffman::parseHeader(std::stringstream& he
 
     std::string segment;
 
-    // Read segments from the header stream, delimited by '|'
-    while (std::getline(headerStream, segment, '|')) {
+    //49\n
+    //32:111|103:10|114:0111|104:1101|115:0101|33:0100|112:1100|101:0110|111:00\n
 
-        // Check if the segment is empty (e.g., due to consecutive '|' or trailing '|')
+    // Read segments from the header stream, delimited by '|'
+
+    while (std::getline(headerStream, segment, '|')) {
+        //32:111
+
+        // Check if the segment is empty (e.g., due to consecutive '|' like: |(empty)|)
         if (segment.empty()) {
 
             std::cout << "Skipping empty segment" << std::endl;
@@ -247,14 +310,20 @@ std::unordered_map<std::string, char> Huffman::parseHeader(std::stringstream& he
         }
 
         //Debug message
+
         std::cout << "Parsing segment: " << segment << std::endl;
 
         // Find the position of the colon separating ASCII value and Huffman code
+
+        //Parsing segment: 32:111
+        //Parsing segment: 103:10
 
         size_t positionOfColon = segment.find(':');
 
         // Validate that the colon exists and is not at the start (ensures proper format)
 
+
+        //:111
         if (positionOfColon == std::string::npos || positionOfColon == 0) {
 
             std::cerr << "Error: Invalid header segment (missing or invalid colon): " << segment << std::endl;
@@ -262,6 +331,9 @@ std::unordered_map<std::string, char> Huffman::parseHeader(std::stringstream& he
             // Skip to the next segment
             continue;
         }
+
+        //Parsing segment: 32:111
+
 
         // Extract the ASCII value (substring before the colon)
         std::string asciiStringValue = segment.substr(0, positionOfColon);
@@ -272,11 +344,27 @@ std::unordered_map<std::string, char> Huffman::parseHeader(std::stringstream& he
         // Trim trailing whitespace and null characters from the bitstring
         // Use std::find_if with a lambda to find the last non-whitespace, non-null character
         // Iterate in reverse (rbegin to rend) to locate the first valid character from the end
+
+
+        //111 space space space \0
+
+
+        //bitString.erase(starting_iterator, ending_iterator)
         bitString.erase(
+
+                //find_if(starting_iterator, ending_iterator, predicate
+
+                //find_if return a pointer
+
+                //base():
+
                 std::find_if(bitString.rbegin(), bitString.rend(),
                              [](unsigned char c) { return !std::isspace(c) && c != '\0'; }).base(),
+
                 bitString.end()
         );
+        //this is what we  have: 111
+
 
         // Check if either the ASCII value or bitstring is empty after trimming
         if (asciiStringValue.empty() || bitString.empty()) {
@@ -299,8 +387,12 @@ std::unordered_map<std::string, char> Huffman::parseHeader(std::stringstream& he
                 continue;
             }
 
+            //1011
+
             // Validate that the bitstring contains only '0' and '1' characters
+
             // Use std::all_of with a lambda to check each character in the bitstring
+
             if (!std::all_of(bitString.begin(), bitString.end(),
                              [](char c) { return c == '0' || c == '1'; })) {
 
@@ -315,7 +407,7 @@ std::unordered_map<std::string, char> Huffman::parseHeader(std::stringstream& he
             // Convert the valid ASCII value back to a char
             char character = static_cast<char>(ascii_value);
 
-            // Store the bitstring-to-character mapping in the unordered_map
+            // Store the bitstring-character mapping in the unordered_map
             characterAndBitStringMap[bitString] = character;
 
         } catch (const std::exception& e){
@@ -370,12 +462,21 @@ std::string Huffman::readHeader(Storage& storage) {
 }
 
 Node* Huffman::rebuildTree(const std::unordered_map<std::string, char>& characterAndBitStringMap) {
+
+    //char-frequency
+
     Node* root = new Node('\0', 0);
 
     for (std::unordered_map<std::string, char>::const_iterator it = characterAndBitStringMap.begin();
-         it != characterAndBitStringMap.end(); ++it) {
+         it != characterAndBitStringMap.end(); ++it)
+    {
+        //11101-A
+        //00101-B
+
         Node* currentNode = root;
+
         std::string bitString = it->first;
+
         char character = it->second;
 
         for (char bit : bitString) {
@@ -404,6 +505,7 @@ Node* Huffman::rebuildTree(const std::unordered_map<std::string, char>& characte
         }
         currentNode->letter = character;
     }
+
     return root;
 }
 
@@ -414,6 +516,9 @@ std::string Huffman::decodeText(Node* root, const std::string& encodedText, size
     Node* currentNode = root;
 
     for (size_t i = 0; i < bitstringLength; ++i) {
+
+        //1010101010111111
+
         char bit = encodedText[i];
 
         if (bit == '0') {
@@ -429,7 +534,9 @@ std::string Huffman::decodeText(Node* root, const std::string& encodedText, size
         //checking if the currentNode is a leaf node
 
         if (currentNode && (!currentNode->zero) && (!currentNode->one)) {
+
             decodedText += currentNode->letter;
+
             currentNode = root;
         }
     }
@@ -458,13 +565,20 @@ void Huffman::decompress(const std::string& inputFilePath, const std::string& ou
     std::stringstream headerStream(myEncodedHeader);
 
     size_t bitstring_length;
+
     if (!parseBitstringLength(headerStream, bitstring_length)) {
         storage.close();
         return;
     }
 
-    // Step 4: Parse the header to get code-to-character mappings
+
+    // Step 4: Parse the header to get bitstring-char map
+
+    //49\n
+    //32:111|103:10|114:0111|104:1101|115:0101|33:0100|112:1100|101:0110|111:00 \n
+
     std::unordered_map<std::string, char> characterAndBitStringMap = parseHeader(headerStream);
+
 
     if (characterAndBitStringMap.empty()) {
         std::cerr << "Error: No valid segments found in header!" << std::endl;
@@ -474,6 +588,7 @@ void Huffman::decompress(const std::string& inputFilePath, const std::string& ou
 
     // Step 5: Rebuild the Huffman tree
     Node* root = rebuildTree(characterAndBitStringMap);
+
 
     // Step 6: Extract the encoded bitstring
     std::string encodedText = extractBitstring(storage);

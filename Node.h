@@ -21,7 +21,6 @@ struct Node {
         this->zero = nullptr;
         this->one = nullptr;
         this->code = "";
-
     }
 
     //this is for NON-LEAF node - INTERNAL NODE
@@ -80,6 +79,7 @@ struct compareWeights{
     bool operator()(Node* const& lhs, Node* const& rhs){
         return lhs->weight > rhs->weight;
     }
+
 
     //When we compare lhs->weight and rhs->weight
     // the function returns true if lhs->weight is greater than rhs->weight

@@ -1,0 +1,62 @@
+#include <string>
+#include <sstream>
+#include <queue>
+#include <unordered_map>
+#include <fstream>
+#include "Node.h"
+#include "Storage/Storage.h"
+
+#ifndef HUFFMAN_H
+#define HUFFMAN_H
+
+class Huffman{
+private:
+    Node* treeRoot; ///< The root of the Huffman Tree
+    std::unordered_map<char, std::string> HuffmanMap; ///< Store each character with its bit string
+    std::unordered_map<char, int> CharacterFrequencyTable;
+    std::string bitString;
+    std::string inputString;
+    std::string encodedTree;
+
+public:
+    // Constructor
+    Huffman();
+
+    // Step 1: Count unique character frequencies and store char-frequency into unordered_map
+    std::unordered_map<char, int> BuildCharacterFrequencyTable(const std::string& inputString);
+
+    // Step 2 &3: Create Nodes, put them in Priority Queue, and return the root node
+    Node* HuffmanBuildTree(const std::string& inputString);
+
+    // Step 4: Generate Huffman codes
+    void generatingHuffmanCode();
+
+    // Helper function for recursion
+    void accessLeafNode(Node* current, const std::string& prefix, std::unordered_map<char, std::string>& huffManMap);
+
+    //optional for testing purpose
+
+    void displayHuffmanCode();
+
+
+    void displayCharacterFrequencyTable();
+
+    // Step 5: Build bit string and display bit string
+    void buildBitString();
+
+    //optional for testing purpose
+
+    void displayBitString();
+
+    // Step 6 &7: Encode the tree (store the tree structure), save into file and quit program
+    void compress(const std::string& inputFile, const std::string& outputFile);
+
+    // Helper function to encode the tree structure
+    void encodeTree(Node* root, std::string& encodedTree);
+};
+
+
+
+
+
+#endif //HUFFMAN_H
