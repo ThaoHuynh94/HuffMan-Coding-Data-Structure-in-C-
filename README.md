@@ -6,6 +6,74 @@ It allows you to **compress** and **decompress** text files using a custom-built
 The program reads an input file, compresses or decompresses it, and writes the output to a new file.  
 It supports large files, incremental binary I/O, and includes detailed error handling throughout the process.
 
+## 📚 Data Structures & Algorithms Used
+
+This project uses a variety of core data structures and algorithms to implement Huffman Coding efficiently:
+
+### 🔹 Data Structures
+- **Priority Queue (`std::priority_queue`)**  
+  Used to repeatedly extract the two nodes with the smallest frequency when building the Huffman tree.
+
+- **Binary Tree (Huffman Tree)**  
+  A custom tree structure where:
+  - Internal nodes store combined weights
+  - Leaf nodes store characters
+  - Left edges represent **0**, right edges represent **1**
+
+- **Hash Table (`std::unordered_map`)**
+  - Maps characters → frequencies  
+  - Maps characters → bitstrings  
+  - Maps bitstrings → characters (during decompression)
+
+- **Vectors (`std::vector`)**  
+  For storing characters, bitstrings, parsed header segments, temporary buffers, etc.
+
+- **Strings (`std::string`)**  
+  Used for building bitstrings, header data, parsing fields, and storing file content.
+
+- **Custom Node Struct (`Node`)**  
+  Defines:
+  - ASCII value  
+  - frequency  
+  - left/right child pointers  
+  - comparator (`compareWeights`) for priority queue ordering  
+
+- **Binary Storage Class (`Storage`)**  
+  Abstraction for:
+  - Writing 8-bit chunks to a file  
+  - Reading encoded binary data  
+  - Storing metadata and header information  
+
+### 🔹 Algorithms
+- **Huffman Tree Construction (Greedy Algorithm)**  
+  Builds the optimal prefix-free code based on character frequencies.
+
+- **Recursive Tree Traversal**
+  - Preorder traversal for generating codes  
+  - Postorder traversal for freeing memory  
+
+- **Prefix Code Generation**
+  - Assign `0` for left edges, `1` for right edges  
+  - Produces variable-length binary encodings for characters  
+
+- **Bitstring Parsing & Tokenizing**
+  - Splitting header fields  
+  - Validating bitstrings  
+  - Converting ASCII values  
+
+- **Tree Reconstruction from Codes**
+  - Parse mappings like `103:0|111:10|...`  
+  - Insert nodes into correct tree positions based on bit path  
+
+- **Error Handling & Input Validation**
+  - `try/catch` for `stoi`, `stoul`
+  - Skipping malformed header entries
+  - Checking file open/read/write success  
+
+- **Incremental File Processing**
+  Ensures the program can handle very large files without loading entire content into RAM.
+
+
 ## 🚀 Features
 
 - Compress any text file into a compact binary format  
